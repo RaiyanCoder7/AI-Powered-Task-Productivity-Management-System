@@ -81,6 +81,7 @@ export default function Dashboard({ user, onLogout }) {
               {tasks.map((task) => (
                 <TaskItem key={task._id} task={task} onEdit={setEditing}
                   onStatus={(status) => change(task, 'PATCH', { title: task.title, status })}
+                  onSteps={(subtasks) => change(task, 'PATCH', { title: task.title, subtasks })}
                   onDelete={() => window.confirm('Delete this task?') && change(task, 'DELETE')} />
               ))}
             </ul>

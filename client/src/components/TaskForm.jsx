@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { api } from '../api.js';
 
-const empty = { title: '', description: '', category: 'General', priority: 2, status: 'todo', deadline: '' };
+const empty = { title: '', description: '', category: 'General', priority: 2, status: 'todo', deadline: '', subtasks: [] };
 const toDateInput = (d) => (d ? new Date(d).toLocaleDateString('en-CA') : '');
 
 export default function TaskForm({ task, onSave, onCancel }) {
@@ -11,6 +12,23 @@ export default function TaskForm({ task, onSave, onCancel }) {
   const [busy, setBusy] = useState(false);
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  const [thinking, setThinking] = useState(false);
+  const [note, setNote] = useState('');
+
+  async function suggest() {
+    setThinking(true);
+    setError('');
+    try {
+      const { steps, source } = await api('/ai/steps', { method: 'POST', body: { title: form.title, description: form.description } });
+      setForm((f) => ({ ...f, subtasks: steps.map((title) => ({ title, done: false })) }));
+      setNote(source === 'mock' ? 'Sample steps (AI service not available).' : 'Suggested by Gemini.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setThinking(false);
+    }
+  }
+
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -18,7 +36,7 @@ export default function TaskForm({ task, onSave, onCancel }) {
     try {
       // a deadline means the end of that day in the user's time zone
       await onSave({ ...form, deadline: form.deadline ? new Date(`${form.deadline}T23:59:59`).toISOString() : null });
-      if (!task) setForm(empty);
+      if (!task) { setForm(empty); setNote(''); }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -31,6 +49,16 @@ export default function TaskForm({ task, onSave, onCancel }) {
       <h2>{task ? 'Edit task' : 'New task'}</h2>
       <label>Title<input name="title" maxLength={120} value={form.title} onChange={set} required /></label>
       <label>Description<textarea name="description" rows={3} maxLength={2000} value={form.description} onChange={set} /></label>
+      <button type="button" onClick={suggest} disabled={thinking || !form.title.trim()}>
+        {thinking ? 'Thinking…' : 'Break into steps'}
+      </button>
+      {form.subtasks.length > 0 && (
+        <div>
+          {note && <p className="muted">{note}</p>}
+          <ol>{form.subtasks.map((s, i) => <li key={i}>{s.title}</li>)}</ol>
+          <button type="button" className="link" onClick={() => setForm({ ...form, subtasks: [] })}>Remove steps</button>
+        </div>
+      )}
       <label>Category<input name="category" maxLength={40} value={form.category} onChange={set} required /></label>
       <label>Priority
         <select name="priority" value={form.priority} onChange={set}>

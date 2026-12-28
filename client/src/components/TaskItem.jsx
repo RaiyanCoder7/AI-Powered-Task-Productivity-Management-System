@@ -1,11 +1,18 @@
 const priorities = { 1: 'Low', 2: 'Medium', 3: 'High' };
 
-export default function TaskItem({ task, onEdit, onStatus, onDelete }) {
+export default function TaskItem({ task, onEdit, onStatus, onSteps, onDelete }) {
   const overdue = task.status !== 'done' && task.deadline && new Date(task.deadline) < new Date();
   return (
     <li className={`task p${task.priority}`}>
       <h3>{task.title}</h3>
       {task.description && <p>{task.description}</p>}
+      {task.subtasks?.map((s, i) => (
+        <label key={s._id} className="step">
+          <input type="checkbox" checked={s.done}
+            onChange={() => onSteps(task.subtasks.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} />
+          {s.title}
+        </label>
+      ))}
       <p className={overdue ? 'error' : 'muted'}>
         {priorities[task.priority]} priority, {task.category}
         {task.deadline && `, due ${new Date(task.deadline).toLocaleDateString()}`}
