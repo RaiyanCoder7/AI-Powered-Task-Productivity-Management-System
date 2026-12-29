@@ -2,7 +2,7 @@
 
 A full-stack app to manage daily tasks, track progress and break large tasks into smaller steps with AI.
 
-**Live demo:** _[add URL after deployment](https://ai-powered-task-productivity-management-je6z.onrender.com/)_
+**Live demo:** _[deployed URL](https://ai-powered-task-productivity-management-je6z.onrender.com/)_
 **Organization:** [SyncSaS Technologies](contact@syncsas.com)
 
 ## Features
